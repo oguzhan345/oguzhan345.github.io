@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Canlı Maç İzle - Hızlı Linkler</title>
+    <meta name="theme-color" content="#ef4444">
+    <link rel="manifest" href="data:application/json;base64,ewogICJuYW1lIjogIk1hYyBJenxlIiwKICAic2hvcnRfbmFtZSI6ICJNYWNJemxlIiwKICAic3RhcnRfdXJsIjogIi4iLAogICJkaXNwbGF5IjogInN0YW5kYWxvbmUiLAogICJiYWNrZ3JvdW5kX2NvbG9yIjogIiNmOWZhZmIiLAogICJ0aGVtZV9jb2xvciI6ICIjZWY0NDQ0Igp9">
+    <script src="https://tailwindcss.com"></script>
+    <style>
+        @import url('https://googleapis.com');
+        body { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+        .link-card { transition: all 0.2s ease; }
+        .link-card:active { transform: scale(0.95); }
+    </style>
+</head>
+<body class="bg-slate-900 min-h-screen flex flex-col items-center p-4">
+    <div class="w-full max-w-md text-center mb-6 mt-8">
+        <div class="w-16 h-16 bg-red-600 rounded-full mx-auto mb-3 flex items-center justify-center text-white text-2xl shadow-2xl animate-pulse">
+            ⚽
+        </div>
+        <h1 class="text-xl font-bold text-white tracking-wide uppercase">Maç Yayınları</h1>
+        <div class="h-1 w-20 bg-red-600 mx-auto mt-2 rounded-full"></div>
+    </div>
+
+    <div class="w-full max-w-md space-y-3" id="link-container">
+        <div class="text-gray-400 text-center py-10">Linkler yükleniyor...</div>
+    </div>
+
+    <script>
+        async function loadLinks() {
+            const container = document.getElementById('link-container');
+            try {
+                const response = await fetch('linkler.txt?v=' + Date.now());
+                const data = await response.text();
+                container.innerHTML = '';
+
+                data.split('\n').forEach(line => {
+                    if (!line.trim() || !line.includes('|')) return;
+                    const [url, title, icon] = line.split('|').map(item => item.trim());
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.target = "_blank";
+                    a.className = "link-card flex items-center p-4 bg-slate-800 border border-slate-700 rounded-xl shadow-lg hover:border-red-500 group";
+                    a.innerHTML = `
+                        <span class="text-2xl mr-4">${icon || '📺'}</span>
+                        <span class="flex-grow font-bold text-gray-100">${title}</span>
+                        <span class="text-xs font-bold text-red-500 bg-red-500/10 px-2 py-1 rounded">İZLE</span>
+                    `;
+                    container.appendChild(a);
+                });
+            } catch (e) {
+                container.innerHTML = '<p class="text-red-400">Linkler şu an yüklenemedi.</p>';
+            }
+        }
+        loadLinks();
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('data:text/javascript;base64,c2VsZi5hZGRFdmVudExpc3RlbmVyKCdmZXRjaCcsIGU9Pnt9KTs=');
+            });
+        }
+    </script>
+</body>
+</html>
