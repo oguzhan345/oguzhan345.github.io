@@ -4,90 +4,128 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Canlı Maç İzle</title>
-    <script src="https://tailwindcss.com"></script>
     <style>
-        @import url('https://googleapis.com');
+        /* Modern ve Koyu Tema Ayarları */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
         body { 
-            font-family: 'Poppins', sans-serif; 
-            background-color: #0f172a; /* Çok koyu lacivert/siyah */
+            background-color: #0f172a; 
+            color: #f8fafc; 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            min-height: 100vh;
         }
-        .glass-card {
-            background: rgba(30, 41, 59, 0.7);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+        /* Başlık Alanı */
+        .header { text-align: center; margin-bottom: 30px; margin-top: 20px; width: 100%; max-width: 500px; }
+        .logo { font-size: 50px; margin-bottom: 10px; display: block; }
+        h1 { font-size: 24px; text-transform: uppercase; letter-spacing: 2px; color: #ef4444; }
+
+        /* Link Konteynırı ve Kutucuklar */
+        #link-container { width: 100%; max-width: 500px; display: flex; flex-direction: column; gap: 15px; }
+        
+        .link-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #1e293b;
+            padding: 18px;
+            border-radius: 15px;
+            text-decoration: none;
+            color: inherit;
+            border: 1px solid #334155;
+            transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+            cursor: pointer;
         }
-        .glass-card:hover {
-            border-color: #ef4444; /* Kırmızı vurgu */
-            transform: translateY(-4px);
-            box-shadow: 0 10px 20px -5px rgba(239, 68, 68, 0.3);
+
+        /* Etkileşimler (Hover) */
+        .link-card:hover {
+            transform: translateY(-3px);
+            border-color: #ef4444;
+            box-shadow: 0 10px 15px -3px rgba(239, 68, 68, 0.2);
+        }
+
+        .link-card:active { transform: scale(0.97); }
+
+        .link-info { display: flex; align-items: center; gap: 15px; }
+        .icon { font-size: 28px; }
+        .title { font-weight: 600; font-size: 16px; }
+
+        .btn-izle {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: bold;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .link-card:hover .btn-izle {
+            background: #ef4444;
+            color: white;
+        }
+
+        /* Responsive Ayarı */
+        @media (max-width: 480px) {
+            .header h1 { font-size: 20px; }
+            .link-card { padding: 15px; }
         }
     </style>
 </head>
-<body class="text-gray-100 min-h-screen p-4 sm:p-8">
+<body>
 
-    <!-- Header -->
-    <div class="max-w-2xl mx-auto text-center mb-10">
-        <div class="inline-block p-3 rounded-2xl bg-red-500/10 mb-4 border border-red-500/20">
-            <span class="text-4xl">⚽</span>
-        </div>
-        <h1 class="text-3xl font-bold tracking-tight text-white mb-2">MAÇ YAYINLARI</h1>
-        <p class="text-gray-400 text-sm">Kesintisiz ve hızlı bağlantı listesi</p>
+    <div class="header">
+        <span class="logo">⚽</span>
+        <h1>Canlı Yayınlar</h1>
     </div>
 
-    <!-- Link Grid -->
-    <div class="max-w-2xl mx-auto grid grid-cols-1 gap-4" id="link-container">
-        <!-- Yükleniyor Animasyonu -->
-        <div class="animate-pulse bg-slate-800 h-20 rounded-2xl w-full"></div>
-        <div class="animate-pulse bg-slate-800 h-20 rounded-2xl w-full"></div>
+    <div id="link-container">
+        <p style="text-align: center; color: #64748b;">Yükleniyor...</p>
     </div>
 
     <script>
         async function loadLinks() {
             const container = document.getElementById('link-container');
             try {
-                const response = await fetch('linkler.txt?t=' + Date.now());
+                const response = await fetch('linkler.txt?v=' + Date.now());
+                if (!response.ok) throw new Error('Dosya bulunamadı');
                 const data = await response.text();
+                
                 container.innerHTML = '';
+                const lines = data.split('\n');
 
-                data.split('\n').forEach(line => {
-                    if (!line.trim() || !line.includes('|')) return;
-                    const [url, title, icon] = line.split('|').map(item => item.trim());
+                lines.forEach(line => {
+                    if (line.trim() === '' || !line.includes('|')) return;
                     
-                    const a = document.createElement('a');
-                    a.href = url;
-                    a.target = "_blank";
-                    a.className = "glass-card flex items-center justify-between p-5 rounded-2xl group";
+                    const [url, title, icon] = line.split('|').map(s => s.trim());
                     
-                    a.innerHTML = `
-                        <div class="flex items-center space-x-4">
-                            <span class="text-3xl filter drop-shadow-md group-hover:scale-110 transition-transform">
-                                ${icon || '📺'}
-                            </span>
-                            <div>
-                                <h3 class="font-semibold text-gray-100 group-hover:text-red-400 transition-colors">
-                                    ${title}
-                                </h3>
-                                <p class="text-xs text-gray-500 uppercase tracking-widest mt-0.5">Canlı Yayın</p>
-                            </div>
+                    const card = document.createElement('a');
+                    card.href = url;
+                    card.target = "_blank";
+                    card.className = 'link-card';
+                    
+                    card.innerHTML = `
+                        <div class="link-info">
+                            <span class="icon">${icon || '📺'}</span>
+                            <span class="title">${title}</span>
                         </div>
-                        <div class="bg-red-600/10 text-red-500 px-4 py-2 rounded-xl text-xs font-bold border border-red-500/20 group-hover:bg-red-600 group-hover:text-white transition-all">
-                            İZLE
-                        </div>
+                        <div class="btn-izle">İZLE</div>
                     `;
-                    container.appendChild(a);
+                    container.appendChild(card);
                 });
-            } catch (e) {
-                container.innerHTML = '<div class="text-center text-red-400">Linkler şu an yüklenemiyor. linkler.txt dosyasını kontrol et!</div>';
+
+                if (container.innerHTML === '') {
+                    container.innerHTML = '<p style="text-align:center">Henüz link eklenmemiş.</p>';
+                }
+
+            } catch (error) {
+                container.innerHTML = '<p style="text-align:center; color:#ef4444">Hata: linkler.txt dosyası okunamadı!</p>';
             }
         }
         loadLinks();
     </script>
-
-    <!-- Footer -->
-    <div class="mt-12 text-center text-gray-600 text-xs uppercase tracking-[0.2em]">
-        &copy; 2024 Maç İzle - Hızlı Liste
-    </div>
-
 </body>
 </html>
